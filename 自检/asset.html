@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Mermaid 图插件 · 资产自检</title>
+<style>
+  body { font: 13px -apple-system, system-ui, sans-serif; margin: 20px; color: #1f2328; background: #fff; }
+  h3 { margin: 0 0 12px; }
+  .grid { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+  .box { border: 1px solid #d0d7de; border-radius: 8px; padding: 8px; }
+  .box h4 { margin: 0 0 6px; font-size: 12px; color: #57606a; }
+  .diag { overflow-x: auto; }
+  .diag svg { max-width: none !important; height: auto; display: block; }
+  pre { white-space: pre-wrap; font-size: 12px; }
+  .pass { color: #1a7f37; }
+  .fail { color: #b42318; }
+</style>
+</head>
+<body>
+<h3>Mermaid 图插件 · 资产自检（不依赖 DSH 页面）</h3>
+<div class="grid">
+  <div class="box"><h4>flowchart</h4><div id="f1" class="diag"></div><p id="m1" class="meta">…</p></div>
+  <div class="box"><h4>classDiagram</h4><div id="f2" class="diag"></div><p id="m2" class="meta">…</p></div>
+  <div class="box"><h4>erDiagram</h4><div id="f3" class="diag"></div><p id="m3" class="meta">…</p></div>
+</div>
+<h4>检查结果</h4>
+<pre id="out">…</pre>
+<script src="../vendor/mermaid.iife.min.js"></script>
+<script>
+// 与 client.js 同源的 CSS 检查副本；仅用于资产回归。
+function decodeCssEscapes(text) {
+  return text
+    .replace(/\\([0-9a-fA-F]{1,6})\s?/gu, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/\\(.)/gu, '$1')
+}
+function hasExternalResource(text) {
+  const decoded = decodeCssEscapes(text)
+  if (/@import/iu.test(decoded)) return true
+  if (/image-set\s*\(/iu.test(decoded)) return true
+  const withoutInternal = decoded.replace(/url\s*\(\s*(['"]?)#[^)]*\)/giu, '')
+  return /url\s*\(/iu.test(withoutInternal)
+}
+function isScopedSelector(selector, scopeId) {
+  const prefix = `#${scopeId}`
+  if (!selector.startsWith(prefix)) return false
+  const next = selector.slice(prefix.length, prefix.length + 1)
+  return next === '' || /^[\s>+~,.:#\[]/u.test(next)
+}
+function scopeCss(css, scopeId) {
+  const kept = []
+  const source = css.replace(/@import[^;]*;/giu, '')
+  const rulePattern = /([^{}]+)\{([^{}]*)\}/gu
+  let match
+  while ((match = rulePattern.exec(source)) !== null) {
+    const selectorText = match[1].trim()
+    const declaration = match[2].trim()
+    if (selectorText.startsWith('@')) continue
+    if (hasExternalResource(declaration)) continue
+    const selectors = selectorText.split(',').map(part => part.trim()).filter(Boolean)
+    if (selectors.length === 0 || !selectors.every(selector => isScopedSelector(selector, scopeId))) continue
+    kept.push(`${selectorText}{${declaration}}`)
+  }
+  return kept.join('\n')
+}
+
+const results = []
+function check(name, run) {
+  try {
+    const detail = run()
+    results.push({ ok: true, line: `${name}${detail ? '：' + detail : ''}` })
+  } catch (error) {
+    results.push({ ok: false, line: `${name}：${error && error.message ? error.message : String(error)}` })
+  }
+}
+
+const cases = {
+  m1: { el: 'f1', code: 'flowchart LR\n  A[打开 md 文件] --> B{有 mermaid 块?}\n  B --> C[画成 SVG]' },
+  m2: { el: 'f2', code: 'classDiagram\n  class Renderer {\n    +id: string\n    +render(body)\n  }\n  class MarkdownBody {\n    +content\n  }\n  Renderer <|-- MarkdownBody' },
+  m3: { el: 'f3', code: 'erDiagram\n  DOCUMENT ||--o{ DIAGRAM : contains\n  DOCUMENT {\n    string path\n  }\n  DIAGRAM {\n    string code\n  }' },
+}
+
+;(async () => {
+  try {
+    if (!window.mermaid) throw new Error('window.mermaid 不存在')
+    mermaid.initialize({
+      startOnLoad: false, suppressErrorRendering: true, securityLevel: 'strict',
+      htmlLabels: false, theme: 'base', themeVariables: { fontSize: '13px' },
+      flowchart: { htmlLabels: false, useMaxWidth: false },
+      sequence: { useMaxWidth: false }, gantt: { useMaxWidth: false },
+      class: { useMaxWidth: false }, state: { useMaxWidth: false }, mindmap: { useMaxWidth: false },
+    })
+    let n = 0
+    for (const [mKey, c] of Object.entries(cases)) {
+      n += 1
+      const { svg } = await mermaid.render('asset-check-' + n, c.code)
+      const host = document.getElementById(c.el)
+      host.innerHTML = svg
+      const meta = document.getElementById(mKey)
+      const fo = host.querySelectorAll('foreignObject').length
+      const text = host.querySelectorAll('text').length
+      meta.textContent = `foreignObject=${fo} text=${text}`
+      check(`${mKey} 出字且无 foreignObject`, () => {
+        if (text === 0) throw new Error('没有 text 节点')
+        if (fo > 0) throw new Error(`还有 ${fo} 个 foreignObject`)
+        return `text=${text}`
+      })
+    }
+
+    const before = document.body.children.length
+    let parseError = ''
+    try { await mermaid.render('asset-err', 'flowchart\n  A --> ') } catch (e) { parseError = String(e && e.message || e) }
+    const after = document.body.children.length
+    check('语法错误不残留临时节点', () => {
+      if (after !== before) throw new Error(`body 子节点 ${before} -> ${after}`)
+      if (!parseError) throw new Error('错误没有被抛出（用例失效）')
+      return parseError.split('\n')[0].slice(0, 60)
+    })
+
+    const { svg: cssSvg } = await mermaid.render('asset-css', "%%{init: {'themeCSS': 'body{outline:4px solid red}'}}%%\nflowchart LR\n  A --> B")
+    const styles = [...new DOMParser().parseFromString(cssSvg, 'text/html').querySelectorAll('style')].map(s => s.textContent || '').join('\n')
+    check('themeCSS 被 mermaid 前缀化（不是全局 body 规则）', () => {
+      const at = styles.indexOf('outline')
+      if (at < 0) throw new Error('themeCSS 没进 <style>（用例失效）')
+      const context = styles.slice(Math.max(0, at - 60), at + 40)
+      if (/(^|\}\s*)body\s*\{/u.test(context)) throw new Error('出现未前缀的 body 规则')
+      return '已前缀'
+    })
+
+    const sample = [
+      '#asset-css .node{fill:#fff}',
+      '#asset-css .edge{stroke:url(#asset-css-gradient)}',
+      '#asset-css .bad{fill:url(https://evil.example/x.svg)}',
+      '#asset-css .bad2{background:u\\72l(https://evil.example/y.png)}',
+      '#asset-css .bad3{background-image:image-set("https://evil.example/z.png" 1x)}',
+      '#asset-css-10 .other{fill:red}',
+      'body{outline:4px solid red}',
+      '@import url(https://evil.example/x.css);',
+      '#asset-css .ok{font-family:"trebuchet ms"}',
+    ].join('\n')
+    const scoped = scopeCss(sample, 'asset-css')
+    check('scopeCss：留下作用域规则与 url(#)', () => {
+      if (!scoped.includes('#asset-css .node{fill:#fff}')) throw new Error('丢了普通规则')
+      if (!scoped.includes('url(#asset-css-gradient)')) throw new Error('丢了内部渐变引用')
+      return 'ok'
+    })
+    check('scopeCss：丢弃外部资源与全局选择器', () => {
+      for (const needle of ['evil.example/x.svg', 'evil.example/y.png', 'evil.example/z.png', 'outline', '@import', '#asset-css-10']) {
+        if (scoped.includes(needle)) throw new Error('残留：' + needle)
+      }
+      return 'ok'
+    })
+  } catch (error) {
+    results.push({ ok: false, line: '自检异常：' + (error && error.message ? error.message : String(error)) })
+  }
+  document.getElementById('out').innerHTML = results
+    .map(r => `<span class="${r.ok ? 'pass' : 'fail'}">${r.ok ? 'PASS' : 'FAIL'} ${r.line}</span>`)
+    .join('\n')
+})()
+</script>
+</body>
+</html>

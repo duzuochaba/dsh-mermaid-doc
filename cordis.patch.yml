@@ -1,0 +1,5 @@
+# Mermaid 图：一个 Host 插件（发出本地 mermaid 运行时）+ 一个 Client 插件（注册 Markdown 扩展渲染器）。
+- insert:
+    - id: mermaid-doc
+      name: 'dsh-mermaid-doc'
+      config: {}

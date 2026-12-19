@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Mermaid diagrams",
+    "description": "Draws ```mermaid fences in the Markdown document preview as SVG diagrams. The mermaid runtime is served by this local plugin and loaded only when a diagram first appears; the SVG is sanitized and stripped of external links before it is inserted. The preview toolbar switches between \"Mermaid\" and the built-in Markdown viewer.",
+    "detail": "docs/DETAIL.en.md"
+  }
+}

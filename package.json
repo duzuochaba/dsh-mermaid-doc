@@ -1,0 +1,55 @@
+{
+  "name": "dsh-mermaid-doc",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Mermaid 图：文档预览里把 ```mermaid 代码块渲染成 SVG 图。渲染器注册为 Markdown 的扩展实现（可切回内置 Markdown），mermaid 运行时由 Host 从本插件 vendor 里发出，页面只在第一次遇到图时懒加载；SVG 出图前做消毒与外链剥离。",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "vendor/mermaid.iife.min.js",
+    "vendor/LICENSE.mermaid",
+    "docs",
+    "README.md",
+    "README.en.md",
+    "自检",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar-documentpreview"
+      ]
+    }
+  },
+  "engines": {
+    "dsh": ">=0.2.2-rc.5 <0.3.0"
+  },
+  "author": "duzuochaba",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/duzuochaba/dsh-mermaid-doc"
+  },
+  "homepage": "https://github.com/duzuochaba/dsh-mermaid-doc#readme",
+  "bugs": {
+    "url": "https://github.com/duzuochaba/dsh-mermaid-doc/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Mermaid 图",
+    "description": "把 Markdown 文档预览里的 ```mermaid 代码块画成 SVG 图。mermaid 运行时由本机插件发出，第一次遇到图才加载；出图前做 SVG 消毒并去掉外链。文档右上角「打开方式」可在「Markdown（Mermaid 图）」与内置 Markdown、纯文本之间切换。",
+    "detail": "docs/DETAIL.md"
+  }
+}
