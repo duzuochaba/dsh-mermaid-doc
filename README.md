@@ -27,7 +27,7 @@ In the right sidebar's Markdown document preview, renders ```mermaid code blocks
 
 - **Not supported**: mermaid blocks in chat messages (a different rendering chain), click-to-zoom or copy-diagram, image export, zoom controls, drag; mermaid in non-`.md` documents.
 - **Parsing regression**: the frontmatter reader is simplified (top-level `key: value`, `>` / `|` blocks and flow collections); nested maps, anchors and complex YAML fall back to plain text. All `.md` body rendering goes through this plugin; switch back to the built-in reader to restore.
-- **Security**: mermaid is parsed with `securityLevel: 'strict'` and `htmlLabels: false`, and the resulting SVG is sanitised before display — scripts, `foreignObject`, event attributes are removed, external links are not clickable, `<style>` keeps only scoped rules. Details in `docs/DETAIL.md`.
+- **Security**: mermaid is parsed with `securityLevel: 'strict'` and `htmlLabels: false`, and the resulting SVG is sanitised before display — scripts, `foreignObject`, event attributes are removed, external links are not clickable, `<style>` keeps only scoped rules. Details in [`docs/DETAIL.md`](docs/DETAIL.md).
 
 ## Cost
 
@@ -41,9 +41,9 @@ In the right sidebar's Markdown document preview, renders ```mermaid code blocks
 
 ## Files
 
-- [`docs/DETAIL.md`](docs/DETAIL.md) — full usage, behaviour details, security boundaries (Chinese)
-- [`docs/DESIGN.md`](docs/DESIGN.md) — structure, bundling, upgrade notes, verification (Chinese)
-- [`docs/样例.md`](docs/样例.md) — regression samples (Chinese)
+- [`docs/DETAIL.md`](docs/DETAIL.md) — full usage, behaviour details, security boundaries
+- [`docs/DESIGN.md`](docs/DESIGN.md) — structure, bundling, upgrade notes, verification
+- [`docs/sample.md`](docs/sample.md) — regression samples
 - Source: `index.js` (serves the vendor runtime), `client.js` (Markdown extension renderer), `vendor/mermaid.iife.min.js` + `vendor/LICENSE.mermaid` (mermaid 11.17.2, MIT)
 
 ## Changes

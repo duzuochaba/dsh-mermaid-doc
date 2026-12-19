@@ -27,7 +27,7 @@
 
 - **不做**：聊天消息流里的 mermaid 代码块（那是另一条渲染链）、点击图放大或复制图、导出图片、缩放控件、拖拽；非 `.md` 文档里的 mermaid。
 - **退步**：frontmatter 用简化解析（只处理顶层 `key: value`、`>` / `|` 块与流式集合），嵌套 map、锚点、复杂 YAML 会退回原文显示；所有 `.md` 都走本插件 body，切回内置即可恢复。
-- **安全**：mermaid 用 `securityLevel: 'strict'`、`htmlLabels: false` 解析，出图前再做一遍 SVG 消毒——脚本、`foreignObject`、事件属性全去掉，外链一律不可点，`<style>` 只保留本图作用域的规则。细节见 `docs/DETAIL.md`。
+- **安全**：mermaid 用 `securityLevel: 'strict'`、`htmlLabels: false` 解析，出图前再做一遍 SVG 消毒——脚本、`foreignObject`、事件属性全去掉，外链一律不可点，`<style>` 只保留本图作用域的规则。细节见 [`docs/DETAIL.zh.md`](docs/DETAIL.zh.md)。
 
 ## 成本
 
@@ -41,11 +41,11 @@
 
 ## 文件
 
-- [`docs/DETAIL.md`](docs/DETAIL.md) — 完整用法、行为细节、安全边界（插件详情页正文）
-- [`docs/DESIGN.md`](docs/DESIGN.md) — 结构、重新打包、跟随 DSH 升级、验证
-- [`docs/样例.md`](docs/样例.md) — 回归样例
+- [`docs/DETAIL.zh.md`](docs/DETAIL.zh.md) — 完整用法、行为细节、安全边界（插件详情页正文）
+- [`docs/DESIGN.zh.md`](docs/DESIGN.zh.md) — 结构、重新打包、跟随 DSH 升级、验证
+- [`docs/sample.zh.md`](docs/sample.zh.md) — 回归样例
 
 ## 变更记录
 
-- 2026-11-28 README 改为介绍文档；结构、打包、升级与验证移入 `docs/DESIGN.md`，完整用法仍在 `docs/DETAIL.md`。
+- 2026-11-28 README 改为介绍文档；结构、打包、升级与验证移入 `docs/DESIGN.zh.md`，完整用法仍在 `docs/DETAIL.zh.md`。
 - 2026-11-28 首版：文档预览的 Markdown 扩展渲染器 + 本地 mermaid 运行时（11.17.2），SVG 消毒与外链剥离。
