@@ -1,47 +1,56 @@
-# Mermaid 图
+# Mermaid diagrams · dsh-mermaid-doc
 
-中文 | [English](README.en.md)
+English | [中文](README.zh.md)
 
-> 包名 `dsh-mermaid-doc` · 版本 v0.1.0 · 文档更新 2026-12-20
+> DeepSeek Harness (DSH) plugin · version 0.1.0
 
-在右侧栏的 Markdown 文档预览里，把 ```mermaid 代码块画成图（语言标记写 `mmd` 也认）。运行时由本机插件发出，第一次遇到图才加载，不访问 CDN。
+In the right sidebar's Markdown document preview, renders ```mermaid code blocks into diagrams (the `mmd` language tag also works). The runtime is served by the local Host plugin, loaded lazily on the first diagram, and never fetched from a CDN.
 
-**它能帮你省什么：** Markdown 里直接看到流程图，不用打开 Mermaid 在线编辑器再来回复制粘贴。
+**What it saves you:** flowcharts render right inside Markdown previews — no more switching to the Mermaid live editor and copying diagrams back.
+
+![Mermaid flowchart and sequence diagram rendered in the DSH document preview.](docs/screenshot.jpg)
+
+> Screenshot: real DSH UI with fictional demo data; no real account or project is shown.
 
 
-## 现在能做什么
+## What it does
 
-- 打开任意 `.md` 文件（文件浏览、交付件、工作区文件都行），正文里的 mermaid 代码块直接显示成 SVG；
-- 流程图、时序图、类图、ER、状态图等 mermaid 支持的图型都走同一渲染器；
-- 文档还在流式到达时先显示源码，内容短暂稳定（约 0.9 秒）后才画图，不会画半张；
-- 宽图保持自然宽度、横向滚动，不缩成看不清的小字；颜色字体跟随 DSH 主题；
-- 画不出来时显示一行错误 + 完整源码，修好后再切回来即可；运行时没加载出来时另给「重试」，语法错误不给（重试必然同样失败）。
+- Open any `.md` file (file browser, deliverables, workspace files) — mermaid code blocks show as SVG;
+- Flowcharts, sequence diagrams, class diagrams, ER, state diagrams and the other mermaid types go through the same renderer;
+- While a document streams in, the source is shown first; the diagram is drawn only after content is briefly stable (~0.9 s), so you never see half a diagram;
+- Wide diagrams keep their natural width with horizontal scrolling; colours and fonts follow the DSH theme;
+- On a render error you get one error line plus the full source; fix it and switch back. A runtime load failure offers **Retry**; syntax errors do not (retry would fail the same way).
 
-**切回内置阅读器**：文档右上角「打开方式」里选 `Markdown`（本插件这一项叫 `Markdown（Mermaid 图）`，是默认项；切回后 mermaid 显示为代码）。
+**Switch back to the built-in reader**: in the document's "Open with" menu choose `Markdown` (this plugin's entry is `Markdown（Mermaid 图）`, the default; switching back shows mermaid as code).
 
-## 边界
+## Boundaries
 
-- **不做**：聊天消息流里的 mermaid 代码块（那是另一条渲染链）、点击图放大或复制图、导出图片、缩放控件、拖拽；非 `.md` 文档里的 mermaid。
-- **退步**：frontmatter 用简化解析（只处理顶层 `key: value`、`>` / `|` 块与流式集合），嵌套 map、锚点、复杂 YAML 会退回原文显示；所有 `.md` 都走本插件 body，切回内置即可恢复。
-- **安全**：mermaid 用 `securityLevel: 'strict'`、`htmlLabels: false` 解析，出图前再做一遍 SVG 消毒——脚本、`foreignObject`、事件属性全去掉，外链一律不可点，`<style>` 只保留本图作用域的规则。细节见 `docs/DETAIL.md`。
+- **Not supported**: mermaid blocks in chat messages (a different rendering chain), click-to-zoom or copy-diagram, image export, zoom controls, drag; mermaid in non-`.md` documents.
+- **Parsing regression**: the frontmatter reader is simplified (top-level `key: value`, `>` / `|` blocks and flow collections); nested maps, anchors and complex YAML fall back to plain text. All `.md` body rendering goes through this plugin; switch back to the built-in reader to restore.
+- **Security**: mermaid is parsed with `securityLevel: 'strict'` and `htmlLabels: false`, and the resulting SVG is sanitised before display — scripts, `foreignObject`, event attributes are removed, external links are not clickable, `<style>` keeps only scoped rules. Details in `docs/DETAIL.md`.
 
-## 成本
+## Cost
 
-| 项 | 量 |
-|:--|:--|
-| 每步注入 | **0 字** |
-| 新工具 | **0 个** |
-| 依赖 | 无 npm 依赖；DSH 需 0.2.2-rc.5 及以上、0.3.0 以下 |
-| 磁盘 | mermaid 运行时单文件约 3.5 MB（首次遇到图才拉，之后走浏览器缓存） |
-| 最坏情况 | 渲染器不注册，Markdown 退回内置阅读器，文档页不崩 |
+| Item | Amount |
+|---|---|
+| Injection per step | **0 characters** |
+| New tools | **0** |
+| Dependencies | no npm dependencies; DSH `>=0.2.2-rc.5 <0.3.0` as declared in `engines.dsh` |
+| Disk | mermaid runtime single file ~3.5 MB (loaded on first diagram, then browser-cached) |
+| Worst case | renderer not registered → Markdown falls back to the built-in reader; the page does not crash |
 
-## 文件
+## Files
 
-- [`docs/DETAIL.md`](docs/DETAIL.md) — 完整用法、行为细节、安全边界（插件详情页正文）
-- [`docs/DESIGN.md`](docs/DESIGN.md) — 结构、重新打包、跟随 DSH 升级、验证
-- [`docs/样例.md`](docs/样例.md) — 回归样例
+- [`docs/DETAIL.md`](docs/DETAIL.md) — full usage, behaviour details, security boundaries (Chinese)
+- [`docs/DESIGN.md`](docs/DESIGN.md) — structure, bundling, upgrade notes, verification (Chinese)
+- [`docs/样例.md`](docs/样例.md) — regression samples (Chinese)
+- Source: `index.js` (serves the vendor runtime), `client.js` (Markdown extension renderer), `vendor/mermaid.iife.min.js` + `vendor/LICENSE.mermaid` (mermaid 11.17.2, MIT)
 
-## 变更记录
+## Changes
 
-- 2026-11-28 README 改为介绍文档；结构、打包、升级与验证移入 `docs/DESIGN.md`，完整用法仍在 `docs/DETAIL.md`。
-- 2026-11-28 首版：文档预览的 Markdown 扩展渲染器 + 本地 mermaid 运行时（11.17.2），SVG 消毒与外链剥离。
+- 2026-11-28 README became an introduction; structure, bundling, upgrades and verification moved into `docs/DESIGN.md`; full usage stays in `docs/DETAIL.md`.
+- 2026-11-28 first version: Markdown extension renderer for document preview + local mermaid runtime (11.17.2), SVG sanitisation and external-link stripping.
+
+## License
+
+[MIT](LICENSE). The bundled mermaid runtime keeps its own MIT licence in `vendor/LICENSE.mermaid`.
